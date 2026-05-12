@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دعوة زفاف - محمد ودنيا</title>
+<!-- استدعاء الخطوط الكلاسيكية والحديثة -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================
+     1. المتغيرات والألوان الأساسية
+  ========================================= */
+  :root {
+    --blush: #f2e0d8;
+    --light-blush: #fcf6f4;
+    --warm-brown: #6b2e1a;
+    --mid-brown: #9b4a2e;
+    --beige: #e8d8c8;
+    --champagne: #d4c4a0;
+    --soft-pink: #e8b4a8;
+    --text-dark: #3d1a0e;
+    --text-light: #704738;
+    --white-card: rgba(255, 255, 255, 0.85);
+    
+    --font-title: 'Amiri', serif;
+    --font-text: 'Cairo', sans-serif;
+    --font-english: 'Playfair Display', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--light-blush);
+    font-family: var(--font-text);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at 10% 20%, rgba(232, 180, 168, 0.1) 0%, transparent 40%),
+                      radial-gradient(circle at 90% 80%, rgba(212, 196, 160, 0.15) 0%, transparent 40%);
+    background-attachment: fixed;
+  }
+
+  /* =========================================
+     2. شاشات الدخول التفاعلية (Welcome Flow)
+  ========================================= */
+  #welcomeOverlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #e6d5cb;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+    transition: opacity 1.5s ease, visibility 1.5s;
+  }
+
+  /* شاشة إدخال الاسم (الخطوة الأولى) */
+  #nameEntryScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(107, 46, 26, 0.1);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    z-index: 20;
+    max-width: 90%;
+    width: 350px;
+  }
+
+  .welcome-title-top {
+    font-family: var(--font-title); color: var(--warm-brown); font-size: 36px; margin-bottom: 10px;
+  }
+
+  .welcome-input {
+    padding: 15px; border: 2px solid var(--champagne); border-radius: 12px;
+    font-family: var(--font-text); font-size: 16px; width: 100%; text-align: center;
+    background: white; outline: none; margin: 20px 0;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .welcome-input:focus { border-color: var(--warm-brown); box-shadow: 0 0 10px rgba(212, 196, 160, 0.5); }
+  
+  .next-btn {
+    background: var(--warm-brown); color: white; border: none;
+    padding: 12px 30px; border-radius: 50px; font-family: var(--font-text); font-size: 18px;
+    cursor: pointer; transition: all 0.3s; font-weight: 600; width: 100%;
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(107, 46, 26, 0.3); }
+
+  /* شاشة الظرف (الخطوة الثانية) */
+  #envelopeScreen {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+  }
+  #envelopeScreen.active {
+    opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto;
+  }
+
+  .envelope-wrapper {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    margin-top: 30px;
+    transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .envelope-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: #fdfaf8;
+    border-radius: 8px;
+    box-shadow: 0 15px 35px rgba(107, 46, 26, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    border: 1px solid #efe4dd;
+  }
+
+  /* البطاقة الداخلية التي ستخرج من الظرف */
+  .envelope-card {
+    position: absolute;
+    top: 10px; left: 10px; right: 10px; bottom: 10px;
+    background: #fffdfc;
+    border-radius: 8px;
+    z-index: 2;
+    padding: 10px;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  }
+  .envelope-card.pull-out {
+    transform: translateY(-160px);
+    z-index: 6;
+  }
+
+  .envelope-front {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg"><path d="M0 220 L320 220 L320 80 L160 160 L0 80 Z" fill="%23f4eae3" filter="drop-shadow(0 -2px 4px rgba(0,0,0,0.05))"/></svg>') no-repeat;
+    bottom: 0; z-index: 3; pointer-events: none;
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 140px;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L320 0 L160 120 Z" fill="%23efe4dd" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.1))"/></svg>') no-repeat;
+    transform-origin: top;
+    transition: transform 1.5s cubic-bezier(0.5, 0, 0, 1);
+    z-index: 4;
+  }
+
+  .wax-seal {
+    position: absolute;
+    bottom: -10px; left: 50%;
+    transform: translateX(-50%);
+    width: 65px; height: 65px;
+    background: radial-gradient(circle at 30% 30%, #b84525, #6b2e1a);
+    border-radius: 50%;
+    z-index: 5;
+    cursor: pointer;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.4), 0 5px 15px rgba(107, 46, 26, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--champagne);
+    font-family: var(--font-english); font-style: italic; font-size: 26px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .wax-seal::before {
+    content: ''; position: absolute; width: 50px; height: 50px;
+    border: 1.5px solid rgba(255,255,255,0.25); border-radius: 50%;
+  }
+  .wax-seal:hover { transform: translateX(-50%) scale(1.1); box-shadow: 0 8px 20px rgba(107, 46, 26, 0.6); }
+
+  /* أنيميشن الخواتم الذهبية الساحرة */
+  #magicRings {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    width: 120px;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .ring-path {
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    stroke-linecap: round;
+  }
+  #magicRings.draw .ring-path {
+    animation: drawRing 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  #magicRings.draw .ring-path:nth-child(2) {
+    animation-delay: 0.5s; /* الخاتم الثاني يبدأ بعد الأول قليلاً */
+  }
+
+  @keyframes drawRing {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* حالات فتح الظرف */
+  .wax-seal.break {
+    opacity: 0; transform: translateX(-50%) scale(1.5); pointer-events: none;
+  }
+  .envelope-wrapper.is-open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+  }
+  .envelope-wrapper.is-open {
+    transform: translateY(60px) scale(0.95);
+  }
+
+  .envelope-text {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    text-align: center;
+    z-index: 10;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+  .envelope-guest-name {
+    font-family: var(--font-title); font-size: 28px; color: var(--warm-brown); margin-top: 5px;
+  }
+
+  /* =========================================
+     3. نظام تساقط أوراق الورد (Petals 3D)
+  ========================================= */
+  #petals-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 10; overflow: hidden; display: none;
+  }
+  .petal {
+    position: absolute; top: -10%;
+    background: linear-gradient(135deg, var(--soft-pink) 0%, #f4dcd6 100%);
+    border-radius: 15% 85% 15% 85% / 75% 85% 45% 89%; 
+    opacity: 0.7;
+    animation: fall linear forwards;
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.05));
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(110vh) rotateX(360deg) rotateY(180deg) rotateZ(360deg); opacity: 0; }
+  }
+
+  /* =========================================
+     4. المحتوى الرئيسي للدعوة (لم يتم مساسه)
+  ========================================= */
+  #mainInvitation { display: none; opacity: 0; transition: opacity 1.5s ease; }
+
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 60px 20px; position: relative;
+  }
+
+  .hero-names {
+    font-family: var(--font-english); font-size: clamp(50px, 12vw, 80px);
+    color: var(--warm-brown); line-height: 1.1; margin: 20px 0;
+    text-shadow: 2px 2px 10px rgba(255,255,255,0.8);
+  }
+  .hero-names .ampersand { font-family: var(--font-title); font-size: 0.7em; color: var(--soft-pink); display: block; }
+  
+  .hero-date-arabic { font-family: var(--font-title); font-size: 26px; color: var(--text-light); margin-top: 10px; }
+  .hero-location { font-family: var(--font-text); font-size: 16px; color: var(--text-light); letter-spacing: 1px; margin-top: 10px; }
+
+  section {
+    padding: 60px 20px; max-width: 500px; margin: 0 auto; text-align: center;
+  }
+
+  .section-title {
+    font-family: var(--font-title); font-size: clamp(32px, 8vw, 42px);
+    color: var(--warm-brown); margin-bottom: 15px; position: relative; display: inline-block;
+  }
+  .section-title::after {
+    content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+    width: 50px; height: 2px; background: var(--champagne);
+  }
+
+  .glass-card {
+    background: var(--white-card);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px; padding: 30px 20px; margin: 25px 0;
+    box-shadow: 0 8px 32px rgba(107, 46, 26, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  /* البرنامج (Schedule) */
+  .program-timeline { position: relative; margin-top: 30px; text-align: right; }
+  .program-timeline::before {
+    content: ''; position: absolute; right: 25px; top: 0; width: 2px; height: 100%; background: var(--champagne);
+  }
+  .program-item {
+    display: flex; align-items: flex-start; justify-content: flex-start; flex-direction: row-reverse;
+    margin-bottom: 25px; position: relative;
+  }
+  .program-icon {
+    width: 50px; height: 50px; background: white; border: 2px solid var(--champagne);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; z-index: 2; margin-right: -24px; margin-left: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .program-content { background: white; padding: 15px; border-radius: 12px; flex: 1; text-align: right; border: 1px solid #f0e6e0; }
+  .program-time { font-family: var(--font-english); font-size: 16px; color: var(--soft-pink); font-weight: bold;}
+  .program-desc { font-family: var(--font-title); font-size: 20px; color: var(--text-dark); margin-top: 5px;}
+
+  /* قواعد الملابس (Dress Code) */
+  .dress-swatches { display: flex; justify-content: center; gap: 20px; margin-top: 25px; flex-wrap: wrap; }
+  .swatch-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .swatch { 
+    width: 55px; height: 55px; border-radius: 50%; 
+    border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+    transition: transform 0.3s;
+  }
+  .swatch:hover { transform: scale(1.1) translateY(-5px); }
+  .swatch-label { font-size: 14px; color: var(--text-light); font-family: var(--font-text); }
+
+  /* النماذج والأزرار */
+  .form-group { margin-bottom: 20px; text-align: right; }
+  .form-label { font-size: 15px; color: var(--text-dark); margin-bottom: 8px; display: block; font-weight: 600;}
+  .form-input {
+    width: 100%; padding: 14px 16px; border: 1.5px solid var(--beige); border-radius: 12px;
+    font-family: var(--font-text); font-size: 15px; background: rgba(255,255,255,0.9);
+    outline: none; transition: all 0.3s;
+  }
+  .form-input:focus { border-color: var(--warm-brown); box-shadow: 0 0 0 3px rgba(232, 180, 168, 0.3); }
+  
+  .primary-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--warm-brown); color: white; border: none; width: 100%;
+    padding: 16px 30px; border-radius: 50px; font-family: var(--font-title); font-size: 20px;
+    cursor: pointer; text-decoration: none; transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(107, 46, 26, 0.3);
+  }
+  .primary-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(107, 46, 26, 0.4); }
+
+  .attend-btns { display: flex; gap: 15px; }
+  .attend-btn {
+    flex: 1; padding: 14px; border: 2px solid var(--beige); border-radius: 12px;
+    background: transparent; font-family: var(--font-text); font-weight: 600;
+    font-size: 16px; color: var(--text-light); cursor: pointer; transition: all 0.3s;
+  }
+  .attend-btn.selected { background: var(--warm-brown); color: white; border-color: var(--warm-brown); }
+
+  /* =========================================
+     5. الرسوم المتحركة عند التمرير
+  ========================================= */
+  .reveal-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+  .reveal-up.active { opacity: 1; transform: translateY(0); }
+
+  /* الفوتر ولوحة التحكم */
+  footer { text-align: center; padding: 50px 20px; font-family: var(--font-text); color: var(--text-light); }
+  #secretAdminTrigger { font-family: var(--font-english); font-size: 24px; color: var(--warm-brown); cursor: pointer; user-select: none; }
+
+  #adminDashboard { display: none; min-height: 100vh; background: #fff; padding: 40px 20px; direction: ltr;}
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+  th { background: var(--warm-brown); color: white; }
+</style>
+</head>
+<body>
+
+<!-- تأثير أوراق الورد 3D -->
+<div id="petals-container"></div>
+
+<!-- 1. شاشة الدخول الرئيسية (منفصلة لخطوتين) -->
+<div id="welcomeOverlay">
+  
+  <!-- الخطوة الأولى: طلب الاسم -->
+  <div id="nameEntryScreen">
+    <h1 class="welcome-title-top">دعوة زفاف</h1>
+    <p style="color: var(--text-light); font-size: 15px; margin-bottom: 10px; text-align: center;">أكتب إسمك يا جميل</p>
+    <input type="text" id="initialGuestName" class="welcome-input" placeholder="اسمك يا جميل ...">
+    <button class="next-btn" onclick="goToEnvelope()">استلام الدعوة</button>
+  </div>
+
+  <!-- الخطوة الثانية: الظرف وأنيميشن الخواتم -->
+  <div id="envelopeScreen">
+    <div class="envelope-wrapper" id="envelopeWrapper">
+      <div class="envelope-back"></div>
+      
+      <!-- بطاقة الدعوة التي تخرج من الظرف -->
+      <div class="envelope-card" id="envelopeCard">
+        <div style="border: 2px solid var(--champagne); width: 100%; height: 100%; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: var(--white-card);">
+           <p style="font-family: var(--font-title); font-size: 18px; color: var(--warm-brown);">دعوة زفاف</p>
+           <h3 style="font-family: var(--font-english); font-size: 22px; color: var(--warm-brown); margin-top: 10px;">Mohammed <span class="ampersand">&</span> Donia
+        </div>
+      </div>
+
+      <div class="envelope-front"></div>
+      
+      <!-- اسم الضيف (الآن في طبقة علوية لحل مشكلة التغطية) -->
+      <div class="envelope-text" id="envelopeText">
+        <p style="font-family: var(--font-title); font-size: 20px; color: var(--text-light);"> من العروسين إلي </p>
+        <h2 class="envelope-guest-name" id="envelopeNameDisplay">ضيفنا العزيز</h2>
+        <p style="font-size: 13px; color: var(--text-light); margin-top: 110px;">اضغط على الختم</p>
+      </div>
+
+      <div class="envelope-flap"></div>
+      
+      <!-- الختم الشمعي -->
+      <div class="wax-seal" id="waxSeal" onclick="playRingsAndOpen()">M&D</div>
+      
+      <!-- أنيميشن الخواتم SVG -->
+      <svg id="magicRings" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+        <!-- الخاتم الأول -->
+        <circle cx="35" cy="30" r="20" class="ring-path" stroke="#d4c4a0" stroke-width="3" fill="none" />
+        <!-- الخاتم الثاني متداخل -->
+        <circle cx="65" cy="30" r="20" class="ring-path" stroke="#e8b4a8" stroke-width="3" fill="none" />
+      </svg>
+    </div>
+  </div>
+
+</div>
+
+<!-- 2. المحتوى الرئيسي للدعوة -->
+<div id="mainInvitation">
+  
+  <section class="hero reveal-up">
+    <p style="font-family: var(--font-title); font-size: 22px; color: var(--text-light);">نتشرف بدعوتك لحفل زفافنا</p>
+    <div class="hero-names">Mohammed <span class="ampersand">&</span> Donia</div>
+    <div class="hero-date-arabic">الاثنين، ١٨ مايو ٢٠٢٦</div>
+    <div class="hero-location">قاعة أميرة فالي · القاهرة، مصر</div>
+  </section>
+
+  <section class="reveal-up">
+    <div class="glass-card" style="text-align: center; line-height: 2;">
+      <h3 class="section-title" style="font-size: 28px;">بنحبك يا<span id="displayGuestName" style="color: var(--warm-brown);">الضيف الجميل 🤗 </span></h3>
+      <p style="font-size: 18px;">
+        ولأن سعادتنا مش هتكمل غير في وجود اللي بنحبهم<br>
+        نتشرف بدعوتك لفرحنا و فرحة العمر وبداية رحلتنا سوا.<br>
+        حضورك هينور ليلتنا ويزيدها فرحة وجمال.🤍
+      </p>
+    </div>
+  </section>
+
+  <section class="reveal-up">
+    <h2 class="section-title">برنامج اليوم</h2>
+    <div class="program-timeline">
+      <div class="program-item">
+        <div class="program-icon">🥂</div>
+        <div class="program-content">
+          <div class="program-time">06:00 PM</div>
+          <div class="program-desc">استقبال الضيوف</div>
+        </div>
+      </div>
+      <div class="program-item">
+        <div class="program-icon"> 💞 </div>
+        <div class="program-content">
+          <div class="program-time">07:00 PM</div>
+          <div class="program-desc">و بداية الفرح (وقدوم العروسين)</div>
+        </div>
+      </div>  
+      <div class="program-item">
+        <div class="program-icon">🍽️</div>
+        <div class="program-content">
+          <div class="program-time">09:00 PM</div>
+          <div class="program-desc">شوية راحه ونرجع (استراحة قصيرة)</div>
+        </div>
+      </div>
+      <div class="program-item">
+        <div class="program-icon">🙏</div>
+        <div class="program-content">
+          <div class="program-time">11:00 PM</div>
+          <div class="program-desc">خلص الفرح و نورتونا ياحلوين</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal-up">
+    <div class="glass-card">
+      <h2 class="section-title" style="font-size: 26px;">دليل الألوان (Dress Code)</h2>
+      <p style="color: var(--text-light); margin-top: 10px;">نتمنى تشاركونا تناسق الألوان عشان تكون الصور أجمل حاجة (ألوان صيفية مبهجة).</p>
+      <div class="dress-swatches">
+        <div class="swatch-item">
+          <div class="swatch" style="background: #e8b4a8;"></div>
+          <span class="swatch-label">وردي هادئ</span>
+        </div>
+        <div class="swatch-item">
+          <div class="swatch" style="background: #d4c4a0;"></div>
+          <span class="swatch-label">شامبين</span>
+        </div>
+        <div class="swatch-item">
+          <div class="swatch" style="background: #e8d8c8;"></div>
+          <span class="swatch-label">بيج</span>
+        </div>
+        <div class="swatch-item">
+          <div class="swatch" style="background: #8fa093;"></div>
+          <span class="swatch-label">أخضر فاتح</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal-up">
+    <h2 class="section-title">موقع قاعة الفرح</h2>
+    <div class="glass-card" style="padding: 20px;">
+      <h3 style="font-family: var(--font-title); font-size: 24px; color: var(--mid-brown); margin-bottom: 15px;">قاعة أميرة فالي،  طريق سقارة ، المريوطية هرم ، الجيزة </h3>
+      <a href="https://www.google.com/maps/place/AMIRA+VALLEY/@30.0275502,31.412251,11z/data=!4m10!1m2!2m1!1sAmira+Valley+Hall+Cairo!3m6!1s0x1458490010c13f27:0x2206e48adb6b3b30!8m2!3d29.9652675!4d31.176573!15sChdBbWlyYSBWYWxsZXkgSGFsbCBDYWlyb5IBDXdlZGRpbmdfdmVudWXgAQA!16s%2Fg%2F11yjx4x4hy?entry=ttu&g_ep=EgoyMDI2MDUwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="primary-btn">
+        📍 افتح اللوكيشن علي طول (Google Maps)
+      </a>
+    </div>
+  </section>
+
+  <section class="reveal-up">
+    <div class="glass-card">
+      <h2 class="section-title" style="font-size: 26px;">🎶 قائمة الأغاني</h2>
+      <p style="margin-bottom: 15px;">ايه هي الأغنية اللي هتخليك تقوم ترقص معانا لو اشتغلت ؟ قولنا عليها !</p>
+      <input type="text" id="songSuggestion" class="form-input" placeholder="اسم الأغنية والمطرب...">
+    </div>
+  </section>
+
+  <section class="reveal-up">
+    <h2 class="section-title">تأكيد الحضور</h2>
+    <div class="glass-card" id="rsvpForm">
+      <div class="form-group">
+        <label class="form-label">الاسم..</label>
+        <input type="text" class="form-input" id="guestName" placeholder="أكتب اسمك">
+      </div>
+      <div class="form-group">
+        <label class="form-label">هل هتنورنا في الفرح؟</label>
+        <div class="attend-btns">
+          <button class="attend-btn" id="yesBtn" onclick="selectAttend('yes')">أكيد معاكم  🤍</button>
+          <button class="attend-btn" id="noBtn" onclick="selectAttend('no')"> 💔للأسف مش هقدر</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">رسالة للعروسين (اختياري)</label>
+        <textarea class="form-input" id="noteField" style="resize: none; height: 100px;" placeholder="اكتبلنا حاجه لطيفة للذكري..."></textarea>
+      </div>
+      <button class="primary-btn" onclick="submitRSVP()">ابعت للحلوين </button>
+    </div>
+    <div id="submittedMsg" style="display: none; padding: 30px; text-align: center;">
+      <h3 style="font-family: var(--font-title); color: var(--warm-brown); font-size: 28px;"> ردك وصل يا جميل! 🤍</h3>
+      <p>تسلم .</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>مع خالص الحب،</p>
+    <div id="secretAdminTrigger">Mohamed & Donia</div>
+    <p style="font-size: 14px; margin-top: 10px; opacity: 0.7;">تصميم وتطوير بكل حب للعروسين</p>
+  </footer>
+</div>
+
+<!-- 3. لوحة تحكم الأدمن (مخفية) -->
+<div id="adminDashboard">
+  <button onclick="closeAdmin()" style="padding:10px 20px; margin-bottom:20px; cursor:pointer;">← العودة للدعوة</button>
+  <h1 style="color:var(--warm-brown); font-family:var(--font-english);">Guest List Dashboard</h1>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Attending</th>
+          <th>Song Request</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+      <tbody id="guestListBody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  /* =========================================
+     إعدادات قاعدة البيانات (Firebase Cloud)
+  ========================================= */
+  let db = null;
+  let auth = null;
+  let appId = 'default-app-id';
+  let guestsDatabase = [];
+
+  if (typeof __firebase_config !== 'undefined') {
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    const initAuth = async () => {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+    };
+    initAuth();
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        listenToGuests();
+      }
+    });
+  }
+
+  // الاستماع للتغيرات في قاعدة البيانات وجلب الردود فوراً
+  function listenToGuests() {
+    if (!db || !auth.currentUser) return;
+    const guestsRef = collection(db, 'artifacts', appId, 'public', 'data', 'guests');
+    onSnapshot(guestsRef, (snapshot) => {
+      guestsDatabase = [];
+      snapshot.forEach(doc => guestsDatabase.push(doc.data()));
+      updateAdminTable();
+    }, (error) => {
+      console.error("Firestore error:", error);
+    });
+  }
+
+  /* =========================================
+     المنطق البرمجي والأنيميشنز
+  ========================================= */
+
+  // 1. الانتقال من شاشة الاسم إلى الظرف
+  window.goToEnvelope = function() {
+    const nameInput = document.getElementById('initialGuestName').value.trim();
+    if (!nameInput) {
+      alert(" كتابة اسمك يا جميل 🤍");
+      return;
+    }
+    
+    document.getElementById('nameEntryScreen').style.opacity = '0';
+    document.getElementById('nameEntryScreen').style.transform = 'translateY(-20px)';
+    
+    document.getElementById('envelopeNameDisplay').textContent = nameInput;
+    document.getElementById('displayGuestName').textContent = nameInput;
+    document.getElementById('guestName').value = nameInput;
+
+    setTimeout(() => {
+      document.getElementById('nameEntryScreen').style.display = 'none';
+      document.getElementById('envelopeScreen').classList.add('active');
+    }, 600);
+  };
+
+  // 2. كسر الختم -> أنيميشن الخواتم -> فتح الظرف
+  window.playRingsAndOpen = function() {
+    const seal = document.getElementById('waxSeal');
+    const rings = document.getElementById('magicRings');
+    const wrapper = document.getElementById('envelopeWrapper');
+    const card = document.getElementById('envelopeCard');
+    const overlay = document.getElementById('welcomeOverlay');
+    const mainInv = document.getElementById('mainInvitation');
+    const envText = document.getElementById('envelopeText');
+
+    seal.classList.add('break');
+    if (envText) envText.style.opacity = '0';
+
+    setTimeout(() => {
+      rings.style.opacity = '1';
+      rings.classList.add('draw');
+    }, 300);
+
+    setTimeout(() => {
+      rings.style.opacity = '0'; 
+      
+      setTimeout(() => {
+        wrapper.classList.add('is-open');
+        
+        setTimeout(() => {
+          card.classList.add('pull-out');
+          
+          setTimeout(() => {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+              overlay.style.display = 'none';
+              mainInv.style.display = 'block';
+              setTimeout(() => mainInv.style.opacity = '1', 50);
+              
+              window.startPetals();
+              window.initScrollAnimations();
+            }, 1200); 
+          }, 1200); 
+        }, 800); 
+      }, 500);
+    }, 2800);
+  };
+
+  // 3. نظام تساقط أوراق الورد 3D
+  window.startPetals = function() {
+    const container = document.getElementById('petals-container');
+    container.style.display = 'block';
+    const numPetals = 80;
+
+    for (let i = 0; i < numPetals; i++) {
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      
+      const size = Math.random() * 15 + 10;
+      petal.style.width = size + 'px';
+      petal.style.height = size * 1.2 + 'px';
+      petal.style.left = Math.random() * 100 + 'vw';
+      
+      const duration = Math.random() * 7 + 8;
+      const delay = Math.random() * 10;
+      
+      petal.style.animationDuration = duration + 's';
+      petal.style.animationDelay = delay + 's';
+      
+      container.appendChild(petal);
+    }
+  };
+
+  // 4. تأثيرات الحركة عند التمرير
+  window.initScrollAnimations = function() {
+    const reveals = document.querySelectorAll('.reveal-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+    reveals.forEach(el => observer.observe(el));
+  };
+
+  // 5. نظام تأكيد الحضور والتخزين في قاعدة البيانات (RSVP)
+  let attendChoice = null;
+
+  window.selectAttend = function(choice) {
+    attendChoice = choice;
+    document.getElementById('yesBtn').classList.toggle('selected', choice === 'yes');
+    document.getElementById('noBtn').classList.toggle('selected', choice === 'no');
+  };
+
+  window.submitRSVP = async function() {
+    const name = document.getElementById('guestName').value.trim();
+    const song = document.getElementById('songSuggestion').value.trim();
+    const note = document.getElementById('noteField').value.trim();
+
+    if (!name) { alert('برجاء كتابة الاسم'); return; }
+    if (!attendChoice) { alert('برجاء اختيار هل ستتمكن من الحضور أم لا'); return; }
+
+    const guestData = { name, attend: attendChoice, song, note, timestamp: Date.now() };
+
+    // الحفظ في قاعدة البيانات السحابية
+    if (db && auth && auth.currentUser) {
+      try {
+        const guestsRef = collection(db, 'artifacts', appId, 'public', 'data', 'guests');
+        await addDoc(guestsRef, guestData);
+      } catch (e) {
+        console.error("Error saving data:", e);
+      }
+    } else {
+      // حفظ محلي للطوارئ
+      guestsDatabase.push(guestData);
+      updateAdminTable();
+    }
+
+    document.getElementById('rsvpForm').style.display = 'none';
+    document.getElementById('submittedMsg').style.display = 'block';
+  };
+
+  // 6. لوحة تحكم الأدمن السرية
+  let clickCount = 0;
+  let clickTimer = null;
+
+  document.getElementById('secretAdminTrigger').addEventListener('click', () => {
+    clickCount++;
+    if (clickCount === 3) {
+      const pass = prompt("أدخل الرقم السري للوحة التحكم (الرقم: 1233):");
+      if (pass === "1233") {
+        document.getElementById('mainInvitation').style.display = 'none';
+        document.getElementById('petals-container').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'block';
+        window.scrollTo(0, 0);
+      } else if (pass !== null) {
+        alert("كلمة المرور خاطئة!");
+      }
+      clickCount = 0;
+    }
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clickCount = 0; }, 1000); 
+  });
+
+  window.closeAdmin = function() {
+    document.getElementById('adminDashboard').style.display = 'none';
+    document.getElementById('mainInvitation').style.display = 'block';
+    document.getElementById('petals-container').style.display = 'block';
+  };
+
+  function updateAdminTable() {
+    const tbody = document.getElementById('guestListBody');
+    tbody.innerHTML = '';
+    
+    // ترتيب الضيوف بحيث الأحدث يظهر في الأعلى
+    const sortedGuests = [...guestsDatabase].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    sortedGuests.forEach(guest => {
+      const tr = document.createElement('tr');
+      const attendColor = guest.attend === 'yes' ? '#2ecc71' : '#e74c3c';
+      const attendText = guest.attend === 'yes' ? 'حاضر' : 'معتذر';
+      tr.innerHTML = `
+        <td>${guest.name}</td>
+        <td style="color:${attendColor}; font-weight:bold;">${attendText}</td>
+        <td>${guest.song || '-'}</td>
+        <td>${guest.note || '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>
